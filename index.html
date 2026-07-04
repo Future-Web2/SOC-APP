@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI SOC Platform — Autonomous Security Validation</title>
+<meta name="description" content="Enterprise AI-powered SOC platform: continuous security validation, AI pentesting, threat intel and explainable reports — authorization-aware by design." />
+<style>
+  :root{
+    --ink:#e8ecf6; --muted:#9fb0cc; --brand:#7dd3fc; --brand2:#a78bfa; --pink:#f472b6;
+    --glass:rgba(255,255,255,0.08); --glass-brd:rgba(255,255,255,0.18);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    color:var(--ink); background:#05070f; overflow-x:hidden;
+  }
+
+  /* ── Liquid animated background ── */
+  .bg{position:fixed; inset:0; z-index:-3; overflow:hidden; background:#05070f}
+  .blob{position:absolute; border-radius:50%; filter:blur(70px); opacity:.55; mix-blend-mode:screen; animation:float 18s ease-in-out infinite}
+  .b1{width:46vw;height:46vw;left:-8vw;top:-8vw;background:radial-gradient(circle,#38bdf8,transparent 65%)}
+  .b2{width:42vw;height:42vw;right:-6vw;top:6vw;background:radial-gradient(circle,#a78bfa,transparent 65%);animation-delay:-4s}
+  .b3{width:40vw;height:40vw;left:22vw;bottom:-12vw;background:radial-gradient(circle,#f472b6,transparent 65%);animation-delay:-8s}
+  .b4{width:36vw;height:36vw;right:14vw;bottom:-6vw;background:radial-gradient(circle,#34d399,transparent 65%);animation-delay:-12s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(4vw,3vh) scale(1.08)}66%{transform:translate(-3vw,-2vh) scale(.96)}}
+  .grain{position:fixed;inset:0;z-index:-2;opacity:.5;pointer-events:none}
+
+  /* ── Liquid glass surface ── */
+  .glass{
+    position:relative; background:var(--glass);
+    border:1px solid var(--glass-brd); border-radius:26px;
+    backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%);
+    box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25),
+               inset 0 -12px 40px rgba(255,255,255,.04);
+    overflow:hidden;
+  }
+  /* glossy specular highlight */
+  .glass::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(135deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%);
+    opacity:.6;
+  }
+  /* liquid refraction edge (SVG displacement) */
+  .glass::after{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    box-shadow:inset 0 0 24px rgba(125,211,252,.15);
+    filter:url(#liquid);
+  }
+
+  nav{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:10;
+    display:flex; align-items:center; gap:22px; padding:12px 22px; border-radius:999px;
+    width:min(1040px, 92vw);
+  }
+  nav .logo{font-weight:800; letter-spacing:.3px; display:flex; align-items:center; gap:10px}
+  nav .logo .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#7dd3fc,#a78bfa);box-shadow:0 0 18px rgba(125,211,252,.7)}
+  nav a{color:var(--muted); text-decoration:none; font-size:14px; transition:.2s}
+  nav a:hover{color:#fff}
+  nav .spacer{flex:1}
+  .cta{
+    display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:999px;
+    font-weight:700; text-decoration:none; color:#04121e; cursor:pointer; border:none;
+    background:linear-gradient(135deg,#7dd3fc,#38bdf8); box-shadow:0 8px 26px rgba(56,189,248,.45);
+    transition:transform .15s, filter .15s;
+  }
+  .cta:hover{transform:translateY(-2px); filter:brightness(1.08)}
+  .cta.ghost{background:var(--glass); color:#fff; border:1px solid var(--glass-brd); box-shadow:none; backdrop-filter:blur(14px)}
+
+  header{max-width:1040px; margin:0 auto; padding:150px 22px 40px; text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
+        padding:7px 14px;border-radius:999px;border:1px solid var(--glass-brd);background:var(--glass);backdrop-filter:blur(14px)}
+  h1{font-size:clamp(38px,7vw,74px); line-height:1.02; margin:22px 0 16px; letter-spacing:-1.5px;
+     background:linear-gradient(180deg,#fff,#a9c0e8); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sub{font-size:clamp(16px,2.4vw,21px); color:var(--muted); max-width:680px; margin:0 auto 30px; line-height:1.6}
+  .hero-actions{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:44px}
+  .stat{padding:18px 26px; min-width:150px}
+  .stat b{display:block; font-size:30px; background:linear-gradient(135deg,#7dd3fc,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{font-size:13px;color:var(--muted)}
+
+  section{max-width:1040px;margin:0 auto;padding:60px 22px}
+  .sec-title{text-align:center;font-size:clamp(26px,4vw,40px);margin:0 0 8px;letter-spacing:-.5px}
+  .sec-sub{text-align:center;color:var(--muted);margin:0 auto 40px;max-width:560px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .feature{padding:26px}
+  .feature .ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;
+               background:linear-gradient(135deg,rgba(125,211,252,.25),rgba(167,139,250,.25));border:1px solid var(--glass-brd);margin-bottom:14px}
+  .feature h3{margin:0 0 8px;font-size:19px}
+  .feature p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+
+  .big-cta{padding:52px 30px;text-align:center;margin:70px auto}
+  .big-cta h2{font-size:clamp(26px,4vw,42px);margin:0 0 12px;letter-spacing:-.5px}
+  .big-cta p{color:var(--muted);margin:0 auto 26px;max-width:520px}
+
+  footer{max-width:1040px;margin:0 auto;padding:30px 22px 60px;color:var(--muted);font-size:13px;text-align:center}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--glass-brd);background:var(--glass)}
+
+  @media(max-width:640px){nav .links{display:none}}
+</style>
+</head>
+<body>
+  <div class="bg">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="blob b3"></div><div class="blob b4"></div>
+  </div>
+
+  <!-- SVG filters: liquid displacement + film grain -->
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="liquid">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.014" numOctaves="2" seed="7" result="n">
+        <animate attributeName="baseFrequency" dur="26s" values="0.012 0.014;0.02 0.018;0.012 0.014" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feGaussianBlur in="n" stdDeviation="1.4" result="nb"/>
+      <feDisplacementMap in="SourceGraphic" in2="nb" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/><feColorMatrix type="saturate" values="0"/></filter>
+  </svg>
+  <svg class="grain"><rect width="100%" height="100%" filter="url(#grain)" opacity="0.05"/></svg>
+
+  <nav class="glass" data-tilt>
+    <div class="logo"><span class="dot"></span> AI SOC</div>
+    <div class="spacer"></div>
+    <div class="links" style="display:flex;gap:22px">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#cta">Access</a>
+    </div>
+    <a class="cta ghost" href="#cta">Request demo</a>
+  </nav>
+
+  <header>
+    <span class="pill">🛡️ Authorization-aware · Defensive by design</span>
+    <h1>Autonomous Security<br/>Validation, with AI.</h1>
+    <p class="sub">An enterprise SOC platform that continuously validates your attack surface,
+      runs AI-assisted penetration tests on authorized targets, correlates CVEs & threat intel,
+      and writes explainable reports — never fabricating, always evidence-based.</p>
+    <div class="hero-actions">
+      <a class="cta" href="#cta">Get early access →</a>
+      <a class="cta ghost" href="#features">Explore features</a>
+    </div>
+    <div class="stats">
+      <div class="glass stat" data-tilt><b>3-node</b><span>distributed engine</span></div>
+      <div class="glass stat" data-tilt><b>10+</b><span>scanner modules</span></div>
+      <div class="glass stat" data-tilt><b>4-layer</b><span>authorization gate</span></div>
+      <div class="glass stat" data-tilt><b>0</b><span>fabricated findings</span></div>
+    </div>
+  </header>
+
+  <section id="features">
+    <h2 class="sec-title">Everything a modern SOC needs</h2>
+    <p class="sec-sub">Continuous assessment, explainable AI, and guardrails that refuse unauthorized targets.</p>
+    <div class="grid">
+      <div class="glass feature" data-tilt><div class="ic">🎯</div><h3>AI Penetration Testing</h3><p>Active techniques — content discovery, injection detection, access-control & method abuse — with AI attack-chain analysis mapped to MITRE ATT&CK.</p></div>
+      <div class="glass feature" data-tilt><div class="ic">🛡️</div><h3>Authorization Gate</h3><p>Blacklist → scope → confirmation → immutable audit. Government, military and critical infrastructure are always refused.</p></div>
+      <div class="glass feature" data-tilt><div class="ic">🧠</div><h3>Explainable AI</h3><p>Powered by io.net / OpenAI-compatible models with an offline fallback. Grounded only in real evidence — it never invents vulnerabilities.</p></div>
+      <div class="glass feature" data-tilt><div class="ic">🌐</div><h3>Blue Team Console</h3><p>A live global activity map, real-time SOC feed and access forensics — IP, geolocation and device fingerprinting for accountability.</p></div>
+      <div class="glass feature" data-tilt><div class="ic">📄</div><h3>Executive Reports</h3><p>One click to PDF / HTML / Markdown / JSON with risk matrix, CVSS, CWE, OWASP Top 10 and remediation plans.</p></div>
+      <div class="glass feature" data-tilt><div class="ic">🔐</div><h3>Passwordless & MFA</h3><p>Face ID / passkey login (WebAuthn), TOTP MFA, RBAC and a hash-chained immutable audit trail.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2 class="sec-title">Built for real defensive work</h2>
+    <p class="sec-sub">Every assessment runs only against targets you're authorized to test.</p>
+    <div class="grid">
+      <div class="glass feature" data-tilt><div class="ic">①</div><h3>Authorize</h3><p>Add your assets to an approved scope. The platform verifies ownership before any scan.</p></div>
+      <div class="glass feature" data-tilt><div class="ic">②</div><h3>Assess</h3><p>Passive & active scanners stream live to a terminal viewer, collecting evidence-backed findings.</p></div>
+      <div class="glass feature" data-tilt><div class="ic">③</div><h3>Act</h3><p>AI prioritizes, explains and reports. Fix the highest-leverage risks first.</p></div>
+    </div>
+  </section>
+
+  <section id="cta">
+    <div class="glass big-cta" data-tilt>
+      <h2>Ready to see it live?</h2>
+      <p>Request access to the AI SOC Platform and run your first authorized assessment in minutes.</p>
+      <a class="cta" href="mailto:husanmiyanmalikov@gmail.com?subject=AI%20SOC%20Platform%20Access">Request access →</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="badges">
+      <span class="badge">FastAPI</span><span class="badge">Next.js</span>
+      <span class="badge">io.net AI</span><span class="badge">Docker</span>
+      <span class="badge">OWASP · MITRE · CISA KEV</span>
+    </div>
+    © <span id="yr"></span> AI SOC Platform — for authorized, defensive security only.
+  </footer>
+
+  <script>
+    document.getElementById("yr").textContent = new Date().getFullYear();
+    // Subtle 3D tilt on glass surfaces.
+    document.querySelectorAll("[data-tilt]").forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(800px) rotateY(${px * 6}deg) rotateX(${-py * 6}deg)`;
+      });
+      el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+    });
+  </script>
+</body>
+</html>
